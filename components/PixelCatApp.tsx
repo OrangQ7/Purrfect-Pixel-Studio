@@ -14,7 +14,6 @@ import {
   FlexibleCatRenderer,
   type FlexibleCatRendererHandle,
 } from "@/components/FlexibleCatRenderer";
-import { AuthPanel, type AuthSnapshot } from "@/components/AuthPanel";
 import { NamePlateStudio } from "@/components/NamePlateStudio";
 import {
   ACCESSORY_PRESET_IDS,
@@ -32,6 +31,7 @@ import {
   DEFAULT_FLEXIBLE_ANALYSIS,
   DEFAULT_FUR_REGION_PLAN,
   FLEXIBLE_REGION_LABELS,
+  FEATURE_ROLE_HEX,
   FUR_COLOR_ROLES,
   FUR_ROLE_HEX,
   type FlexibleCatAnalysis,
@@ -40,6 +40,43 @@ import {
   type FurRegionPlan,
   type RenderableFlexibleFurRegion,
 } from "@/lib/flexibleCatTypes";
+
+import { FLEXIBLE_FUR_REGION_MAP } from "@/lib/flexibleCatTemplate";
+
+function getDesktopCoat(plan: FurRegionPlan) {
+  return FLEXIBLE_FUR_REGION_MAP.map((row) =>
+    row.map((region) => {
+      if (region === "BG" || region === "OL") return "------";
+
+      const color = FUR_ROLE_HEX[plan[region]];
+      return color === "transparent" ? "------" : color.slice(1);
+    }).join(""),
+  );
+}
+
+function getDesktopStyle(config: FlexibleRenderConfig) {
+  const accents: Partial<Record<FaceFeaturePresetId, [string, string]>> = {
+    yellow_classic: ["F2E45F", "F2E45F"],
+    blue_classic: ["55C9E8", "55C9E8"],
+    green_lively: ["A6E879", "A6E879"],
+    grey_soft: ["8F8F95", "8F8F95"],
+    odd_eyes: ["F2E45F", "55C9E8"],
+  };
+  const [left, right] = accents[config.faceFeaturePreset] ?? ["161112", "161112"];
+  const nose = config.faceMode === "faceless"
+    ? "------"
+    : FEATURE_ROLE_HEX[config.featureRegionPlan.NOSE].slice(1);
+  return [config.accessoryPreset, left, right, nose];
+}
+
+function getDesktopCoatLink(rows: string[], style: string[]) {
+  const bytes = rows.map((row) => row.replace(/------/g, "FF00FF")).join("");
+  let binary = "";
+  for (let index = 0; index < bytes.length; index += 2) {
+    binary += String.fromCharCode(Number.parseInt(bytes.slice(index, index + 2), 16));
+  }
+  return `pixcat://coat/v1/${btoa(binary).replace(/\+/g, "-").replace(/\//g, "_")}/${style.join(".")}`;
+}
 
 type BackgroundColor = "white" | "transparent";
 
@@ -53,14 +90,6 @@ type GenerationResponse =
       ok: false;
       error: string;
     };
-
-const disconnectedAuth: AuthSnapshot = {
-  accessToken: null,
-  email: null,
-  isConfigured: false,
-  isReady: false,
-  userId: null,
-};
 
 const PHOTO_TYPES = "image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp";
 const GENERATION_REQUEST_TIMEOUT_MS = 30_000;
@@ -325,9 +354,9 @@ export default function PixelCatApp() {
   const [error, setError] = useState<string | null>(null);
   const [saveStatus, setSaveStatus] = useState<string | null>(null);
   const [studioMode, setStudioMode] = useState<"kitty" | "nameplate">("kitty");
-  const [authSnapshot, setAuthSnapshot] =
-    useState<AuthSnapshot>(disconnectedAuth);
 
+  const [desktopOpen, setDesktopOpen] = useState(false);
+  const desktopCoat = useMemo(() => getDesktopCoat(furPlan), [furPlan]);
   const renderConfig = useMemo<FlexibleRenderConfig>(
     () => ({
       accessoryPreset,
@@ -829,70 +858,12 @@ export default function PixelCatApp() {
 
     setIsSaving(true);
     setSaveStatus(null);
-    let localSaveResult: "downloaded" | "shared" | null = null;
-    let uploadedToGallery = false;
-
     try {
-      const generatedImageBlob = await rendererRef.current.exportPngBlob();
-      const analysisForSave =
-        analysis ?? createClientFallbackAnalysis(photo?.name ?? "edited kitty");
-
-      const formData = new FormData();
-      const headers: HeadersInit = {};
-
-      formData.append("image", generatedImageBlob, "my-pixel-kitty.png");
-      formData.append("analysis", JSON.stringify(analysisForSave));
-      formData.append("furPlan", JSON.stringify(furPlan));
-      formData.append("accessoryPreset", accessoryPreset);
-      formData.append("faceFeaturePreset", faceFeaturePreset);
-      formData.append("backgroundColor", backgroundColor);
-      formData.append("sourcePhotoName", photo?.name ?? "edited-kitty.png");
-
-      if (authSnapshot.accessToken) {
-        headers.Authorization = `Bearer ${authSnapshot.accessToken}`;
-      }
-
-      const response = await fetch("/api/generated-images", {
-        body: formData,
-        cache: "no-store",
-        headers,
-        method: "POST",
-      });
-      const data = (await response.json().catch(() => null)) as
-        | { ok: true }
-        | { ok: false; error?: string }
-        | null;
-
-      if (!response.ok || !data?.ok) {
-        throw new Error(
-          data?.ok === false && data.error
-            ? data.error
-            : "Could not save to your gallery.",
-        );
-      }
-
-      uploadedToGallery = true;
-      const saveResult = await rendererRef.current.downloadPng();
-      localSaveResult = saveResult;
-      setSaveStatus(
-        saveResult === "shared"
-          ? "Save sheet opened, and your kitty is in the gallery."
-          : "Downloaded and saved to your gallery.",
-      );
+      const result = await rendererRef.current.downloadPng();
+      setSaveStatus(result === "shared" ? "Save sheet opened." : "PNG download started.");
       playUiSound("success");
-    } catch (saveError) {
-      const message =
-        saveError instanceof Error
-          ? saveError.message
-          : "Save failed. Please try again.";
-
-      setSaveStatus(
-        uploadedToGallery
-          ? `Saved to your gallery, but the download did not finish: ${message}`
-          : localSaveResult
-            ? `Local save started, but gallery save failed: ${message}`
-            : message,
-      );
+    } catch (error) {
+      setSaveStatus(error instanceof Error ? error.message : "Could not download the PNG. Please try again.");
     } finally {
       setIsSaving(false);
     }
@@ -964,11 +935,6 @@ export default function PixelCatApp() {
           >
             Pick a photo and turn your cat into a soft little bead charm.
           </p>
-
-          <AuthPanel
-            className="mt-5"
-            onAuthChange={setAuthSnapshot}
-          />
 
           <div
             className="mt-6 rounded-[22px] border-2 border-dashed border-[#a9c9ed] bg-[#f8fbff]/86 p-4 text-sm transition hover:-translate-y-0.5 hover:border-[#76a7e6] hover:shadow-[0_14px_30px_rgba(118,167,230,0.18)]"
@@ -1089,8 +1055,23 @@ export default function PixelCatApp() {
                 disabled={isSaving}
                 onClick={() => void savePixelKitty()}
               >
-                {isSaving ? "Saving..." : "Save my kitty"}
+                {isSaving ? "Saving..." : "Download kitty PNG"}
               </button>
+              <div className="mt-4 w-full max-w-[504px] text-center">
+                <button type="button" aria-expanded={desktopOpen} onClick={() => setDesktopOpen(!desktopOpen)}
+                  className="cute-save-button w-full px-4 py-3 text-base font-black">Bring my cat to desktop</button>
+                {desktopOpen && (
+                  <div className="mt-3 rounded-2xl border border-[#b9d7f5] bg-white/90 p-4 text-sm">
+                    <p className="font-bold">First time on Windows?</p>
+                    <p className="my-2">Install PixCat once, then return here to open this cat.</p>
+                    <a className="font-bold underline" href="/downloads/PixCat-Setup.exe" download>Download PixCat for Windows</a>
+                    <div className="mt-4">
+                      <a className="inline-block rounded-full bg-[#cdeccf] px-5 py-2 font-black"
+                        href={getDesktopCoatLink(desktopCoat, getDesktopStyle(renderConfig))}>Open my cat</a>
+                    </div>
+                  </div>
+                )}
+              </div>
               {saveStatus ? (
                 <p className="mt-2 text-sm font-bold text-[#2b8676]">
                   {saveStatus}

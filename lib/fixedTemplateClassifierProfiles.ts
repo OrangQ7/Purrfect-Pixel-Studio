@@ -41,9 +41,10 @@ export const FIXED_TEMPLATE_CLASSIFIER_PROFILES: Record<
   },
   cow_cat_grey: {
     id: "cow_cat_grey",
-    name: "grey-white cow cat",
+    name: "silver-striped or grey-and-white cat",
     useWhen: [
-      "The coat has large continuous grey patches plus strong white areas.",
+      "Silver-grey fur with darker forehead bars, cheek stripes or bands on the legs and a pale muzzle or chest matches this hand-drawn design, including kittens.",
+      "Grey-and-white coats with large continuous grey patches can also use this design.",
       "The grey areas are patch-like and high contrast, often on face sides, body, or tail.",
       "The pattern reads as grey-and-white bicolor rather than shaded gold or cream.",
     ],

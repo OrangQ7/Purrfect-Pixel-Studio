@@ -1,5 +1,3 @@
-import { createHash } from "node:crypto";
-
 import { createEditableAnalysisFromFixedOutput } from "@/lib/editableFixedOutputPlans";
 import { isFixedOutputTemplateId } from "@/lib/fixedOutputTemplates";
 import {
@@ -142,24 +140,6 @@ async function tryFixedTemplate(request: Request, photo: UploadedPhoto) {
   );
 }
 
-function createFallbackFlexiblePlan(photo: UploadedPhoto, reason: string) {
-  const imageHash = createHash("sha256")
-    .update(photo.bytes)
-    .digest("hex")
-    .slice(0, 12);
-
-  return sanitizeFlexibleCatAnalysis(
-    {
-      analysisMode: "mock",
-      imageHash,
-      modeRecommendation: "flexible_template",
-      description: `Local fallback render used because ${reason}.`,
-      confidence: 0.35,
-    },
-    imageHash,
-  );
-}
-
 async function createFlexiblePlan(request: Request, photo: UploadedPhoto) {
   const url = new URL("/api/analyze-flexible-cat", request.url);
   let response: Response;
@@ -179,20 +159,14 @@ async function createFlexiblePlan(request: Request, photo: UploadedPhoto) {
       "Flexible analysis request failed or timed out.",
       describeRequestError(error),
     );
-    return createFallbackFlexiblePlan(
-      photo,
-      "the coat analyzer timed out or could not be reached",
-    );
+    throw new Error("Coat analysis unavailable");
   }
 
   const body = await response.json().catch(() => null);
 
   if (!response.ok) {
     console.error("Flexible analysis route returned non-ok.", body);
-    return createFallbackFlexiblePlan(
-      photo,
-      "the coat analyzer was unavailable",
-    );
+    throw new Error("Coat analysis unavailable");
   }
 
   return sanitizeFlexibleCatAnalysis(body, "flexible");
@@ -222,15 +196,12 @@ export async function POST(request: Request) {
     }
 
     const flexibleAnalysis = await createFlexiblePlan(request, uploadedPhoto);
+    if (flexibleAnalysis.analysisMode !== "openai") {
+      return jsonError("Coat analysis unavailable. Please retry.", 503);
+    }
     return jsonSuccess(flexibleAnalysis, "Pixel kitty is ready.");
   } catch (error) {
-    console.error("Pixel cat generation fell back after an unexpected error.", error);
-    return jsonSuccess(
-      createFallbackFlexiblePlan(
-        uploadedPhoto,
-        "the generator hit an unexpected error",
-      ),
-      "Pixel kitty is ready.",
-    );
+    console.error("Pixel cat generation failed.", error);
+    return jsonError("Coat analysis unavailable. Please retry.", 503);
   }
 }

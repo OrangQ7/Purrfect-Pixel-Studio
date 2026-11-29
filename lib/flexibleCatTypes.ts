@@ -26,6 +26,9 @@ export const FUR_COLOR_ROLES = [
   "dark_blue_grey",
   "taupe",
   "pink",
+  "silver_fur",
+  "charcoal_stripe",
+  "apricot_ear",
   "none",
 ] as const;
 
@@ -72,6 +75,7 @@ export type FurRegionPlan = Record<RenderableFlexibleFurRegion, FurColorRole>;
 export type FeatureRegionPlan = Record<FeatureRegion, FeatureColorRole>;
 
 export type FlexibleCatAnalysis = {
+  artwork?: "cow_cat_grey";
   analysisMode: "openai" | "mock" | "error";
   imageHash: string;
   modeRecommendation: ModeRecommendation;
@@ -85,6 +89,7 @@ export type FlexibleCatAnalysis = {
 };
 
 export type FlexibleRenderConfig = {
+  regionMap?: FlexibleFurRegion[][];
   backgroundColor: "white" | "transparent";
   accessoryPreset: AccessoryPresetId;
   faceMode: "faceless" | "features";
@@ -112,6 +117,9 @@ export const FUR_ROLE_HEX: Record<FurColorRole, string> = {
   dark_blue_grey: "#4D5868",
   taupe: "#9A8878",
   pink: "#F4A6A6",
+  silver_fur: "#9FA1A0",
+  charcoal_stripe: "#5F5B5A",
+  apricot_ear: "#E9A47D",
   none: "transparent",
 };
 
@@ -131,6 +139,9 @@ export const FEATURE_ROLE_HEX: Record<FeatureColorRole, string> = {
 };
 
 export const FUR_ROLE_LABELS: Record<FurColorRole, string> = {
+  silver_fur: "Silver grey",
+  charcoal_stripe: "Charcoal",
+  apricot_ear: "Apricot",
   white: "White",
   warm_white: "Warm white",
   peach_cream: "Peach cream",

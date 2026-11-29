@@ -28,7 +28,6 @@ import {
 } from "@/lib/faceFeatureTemplate";
 import {
   DEFAULT_FEATURE_REGION_PLAN,
-  DEFAULT_FLEXIBLE_ANALYSIS,
   DEFAULT_FUR_REGION_PLAN,
   FLEXIBLE_REGION_LABELS,
   FEATURE_ROLE_HEX,
@@ -41,10 +40,11 @@ import {
   type RenderableFlexibleFurRegion,
 } from "@/lib/flexibleCatTypes";
 
-import { FLEXIBLE_FUR_REGION_MAP } from "@/lib/flexibleCatTemplate";
+import { createEditableAnalysisFromFixedOutput } from "@/lib/editableFixedOutputPlans";
+import { FLEXIBLE_FUR_REGION_MAP, GREY_COAT_REGION_MAP } from "@/lib/flexibleCatTemplate";
 
-function getDesktopCoat(plan: FurRegionPlan) {
-  return FLEXIBLE_FUR_REGION_MAP.map((row) =>
+function getDesktopCoat(plan: FurRegionPlan, regions: typeof FLEXIBLE_FUR_REGION_MAP) {
+  return regions.map((row) =>
     row.map((region) => {
       if (region === "BG" || region === "OL") return "------";
 
@@ -95,20 +95,6 @@ const PHOTO_TYPES = "image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp";
 const GENERATION_REQUEST_TIMEOUT_MS = 30_000;
 const PANEL_CLASS =
   "pixel-grid-card rounded-[28px] border border-white/70 bg-white/58 p-5 shadow-[0_20px_60px_rgba(70,105,160,0.18)]";
-
-function createClientFallbackAnalysis(photoName: string): FlexibleCatAnalysis {
-  const localHash = `local-${Date.now().toString(36)}`;
-
-  return {
-    ...DEFAULT_FLEXIBLE_ANALYSIS,
-    analysisMode: "mock",
-    imageHash: localHash,
-    description: photoName
-      ? `Local kitty preview for ${photoName}.`
-      : "Local kitty preview.",
-    confidence: 0.3,
-  };
-}
 
 type PondFishVariant = "sky" | "peach" | "mint" | "lilac" | "butter";
 
@@ -356,19 +342,22 @@ export default function PixelCatApp() {
   const [studioMode, setStudioMode] = useState<"kitty" | "nameplate">("kitty");
 
   const [desktopOpen, setDesktopOpen] = useState(false);
-  const desktopCoat = useMemo(() => getDesktopCoat(furPlan), [furPlan]);
+  const regionMap = analysis?.artwork === "cow_cat_grey" ? GREY_COAT_REGION_MAP : FLEXIBLE_FUR_REGION_MAP;
+  const desktopCoat = useMemo(() => getDesktopCoat(furPlan, regionMap), [furPlan, regionMap]);
   const renderConfig = useMemo<FlexibleRenderConfig>(
     () => ({
       accessoryPreset,
       backgroundColor,
       faceMode: faceFeaturePreset === "none" ? "faceless" : "features",
       faceFeaturePreset,
+      regionMap,
       furRegionPlan: furPlan,
       featureRegionPlan:
         analysis?.featureRegionPlan ?? DEFAULT_FEATURE_REGION_PLAN,
     }),
     [
       accessoryPreset,
+      regionMap,
       analysis?.featureRegionPlan,
       backgroundColor,
       faceFeaturePreset,
@@ -836,15 +825,9 @@ export default function PixelCatApp() {
     } catch (generationError) {
       console.error("Pixel kitty generation failed.", generationError);
 
-      const fallbackAnalysis = createClientFallbackAnalysis(selectedPhoto.name);
-      setFurPlan(fallbackAnalysis.furRegionPlan);
-      setInitialFurPlan(fallbackAnalysis.furRegionPlan);
-      setSelectedFurRegion(null);
-      setAnalysis(fallbackAnalysis);
-      setError(null);
-      stopProgress(true);
-      setStatus("Your tiny kitty is ready");
-      playUiSound("success");
+      stopProgress(false);
+      setStatus("");
+      setError("We couldn't read this coat. Try again or use the silver-striped design below.");
     } finally {
       isGeneratingRef.current = false;
       setIsGenerating(false);
@@ -1013,6 +996,21 @@ export default function PixelCatApp() {
                 />
               </div>
             </div>
+          ) : null}
+
+          {(error || analysis) && photo && !isGenerating && analysis?.artwork !== "cow_cat_grey" ? (
+            <button type="button" className="mt-3 rounded-xl border bg-white px-4 py-2 font-bold"
+              onClick={() => {
+                const design = createEditableAnalysisFromFixedOutput("cow_cat_grey");
+                setAnalysis(design);
+                setInitialFurPlan(design.furRegionPlan);
+                setFurPlan(design.furRegionPlan);
+                setSelectedFurRegion(null);
+                setError(null);
+                setStatus("Silver-striped design selected");
+              }}>
+              Use silver-striped design
+            </button>
           ) : null}
 
           {error || status ? (

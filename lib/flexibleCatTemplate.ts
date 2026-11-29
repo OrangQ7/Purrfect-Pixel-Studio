@@ -253,3 +253,25 @@ export const FLEXIBLE_RENDER_REGIONS = [
   "TM",
   "TT",
 ] as const satisfies readonly FlexibleFurRegion[];
+
+// Registered to cell centers in the original cow-cat-grey.jpg artwork.
+export const GREY_COAT_REGION_MAP: FlexibleFurRegion[][] = [
+  ["BG","BG","BG","BG","OL","OL","BG","BG","BG","BG","BG","OL","OL","BG","BG","BG","BG","BG","BG","BG","BG"],
+  ["BG","BG","BG","OL","LEO","LEO","OL","OL","BG","OL","OL","REO","REO","OL","BG","BG","BG","BG","BG","BG","BG"],
+  ["BG","BG","OL","LEI","LEO","LEO","LFT","OL","OL","OL","RFT","REO","REO","REI","OL","BG","BG","BG","BG","BG","BG"],
+  ["BG","BG","OL","LEI","LEO","LEO","LFT","LEO","REO","REO","RFT","REO","REO","REI","OL","BG","BG","BG","BG","BG","BG"],
+  ["BG","OL","LOF","LOF","LOF","LOF","LFT","MZ","MZ","MZ","RFT","ROF","ROF","ROF","ROF","OL","BG","BG","BG","BG","BG"],
+  ["OL","OL","OL","LOF","LOF","LOF","MZ","MZ","MZ","MZ","MZ","ROF","ROF","ROF","OL","OL","OL","BG","BG","BG","BG"],
+  ["BG","OL","LIF","LIF","LOF","LOF","MZ","MZ","MZ","MZ","MZ","ROF","ROF","RIF","RIF","OL","BG","BG","BG","BG","BG"],
+  ["OL","LIF","LIF","LOF","LOF","MZ","MZ","MZ","MZ","MZ","MZ","MZ","ROF","ROF","RIF","RIF","OL","BG","BG","BG","BG"],
+  ["OL","OL","LOF","LOF","LOF","CH","CH","CH","CH","CH","CH","CH","ROF","ROF","ROF","OL","OL","BG","BG","BG","BG"],
+  ["BG","BG","OL","LUL","CH","CH","CH","CH","CH","CH","CH","CH","CH","RLA","OL","BG","BG","BG","BG","BG","BG"],
+  ["BG","OL","LLA","LLA","CH","CH","CH","CH","CH","CH","CH","CH","CH","RLA","RLA","OL","BG","BG","OL","OL","BG"],
+  ["BG","OL","LUL","LUL","CH","CH","CH","CH","CH","CH","CH","CH","CH","RUL","RUL","OL","BG","OL","TT","TT","OL"],
+  ["BG","OL","LLA","LLA","LLA","CH","CH","CH","CH","CH","CH","CH","CH","RLA","RLA","OL","OL","TM","TT","TT","OL"],
+  ["BG","OL","LUL","LUL","LUL","LUL","CH","CH","CH","CH","OL","CH","RUL","RUL","RUL","OL","TM","TM","TM","OL","BG"],
+  ["BG","BG","OL","LP","LP","LP","LP","OL","RP","OL","RP","RP","RP","RP","OL","TM","TM","TM","TM","OL","BG"],
+  ["BG","BG","OL","LP","LP","LP","LP","LP","OL","RP","RP","RP","RP","RP","OL","TM","TM","OL","OL","BG","BG"],
+  ["BG","BG","BG","OL","LP","LP","LP","LP","OL","RP","RP","RP","RP","OL","TM","TM","OL","OL","BG","BG","BG"],
+  ["BG","BG","BG","BG","OL","OL","OL","OL","OL","OL","OL","OL","OL","OL","OL","OL","BG","BG","BG","BG","BG"],
+];

@@ -151,7 +151,7 @@ export async function POST(request: Request) {
                 `Return analysisMode as "openai" and imageHash as "${hash}". ` +
                 "Choose one templateId from the enum. If the cat is not clearly one of the supported outputs, choose unknown. " +
                 "Do not choose the closest template when the match is weak. The product should output nothing for unknown cats. " +
-                "Use cow_cat_dark for dark black/brown cow-cat markings and cow_cat_grey only when the patches are clearly grey. " +
+                "Use cow_cat_dark for dark black/brown cow-cat markings and cow_cat_grey for silver-grey coats with dark forehead, cheek or leg stripes and a light chest, or clearly grey patches. " +
                 "Use cream_cat for plain warm cream/off-white cats and siamese_point only when there are obvious darker point markings. " +
                 "A mostly white, ivory, or cream cat with only faint beige/taupe facial smudges should return cream_cat, not unknown and not siamese_point. " +
                 "Blue-golden shaded cats, including round cream/gold cats with blue-grey or grey-brown shading on the head, body, or tail, must return blue_golden_shaded. " +

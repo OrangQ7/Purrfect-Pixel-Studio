@@ -347,7 +347,7 @@ function paintFurAndOutline(
     context.fillRect(0, 0, canvas.width, canvas.height);
   }
 
-  FLEXIBLE_FUR_REGION_MAP.forEach((row, rowIndex) => {
+  (config.regionMap ?? FLEXIBLE_FUR_REGION_MAP).forEach((row, rowIndex) => {
     row.forEach((region, colIndex) => {
       if (region === "BG" || region === "OL") {
         return;
@@ -369,7 +369,7 @@ function paintFurAndOutline(
     });
   });
 
-  FLEXIBLE_FUR_REGION_MAP.forEach((row, rowIndex) => {
+  (config.regionMap ?? FLEXIBLE_FUR_REGION_MAP).forEach((row, rowIndex) => {
     row.forEach((region, colIndex) => {
       if (region !== "OL") {
         return;
@@ -389,6 +389,7 @@ function paintFurAndOutline(
 }
 
 function drawSelectedRegion(
+  config: FlexibleRenderConfig,
   canvas: HTMLCanvasElement,
   selectedRegion: RenderableFlexibleFurRegion | null | undefined,
   cellSize: number,
@@ -411,7 +412,7 @@ function drawSelectedRegion(
   context.strokeStyle = "#ff8fbc";
   context.lineWidth = Math.max(2, Math.round(cellSize / 8));
 
-  FLEXIBLE_FUR_REGION_MAP.forEach((row, rowIndex) => {
+  (config.regionMap ?? FLEXIBLE_FUR_REGION_MAP).forEach((row, rowIndex) => {
     row.forEach((region, colIndex) => {
       if (region !== selectedRegion) {
         return;
@@ -654,6 +655,7 @@ export const FlexibleCatRenderer = forwardRef<
 
       if (active) {
         drawSelectedRegion(
+          config,
           canvas,
           selectedRegion,
           metrics.cellSize,
@@ -695,7 +697,7 @@ export const FlexibleCatRenderer = forwardRef<
       return;
     }
 
-    const region = FLEXIBLE_FUR_REGION_MAP[row][col];
+    const region = (config.regionMap ?? FLEXIBLE_FUR_REGION_MAP)[row][col];
 
     if (region === "BG" || region === "OL") {
       return;

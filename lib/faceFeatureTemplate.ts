@@ -141,9 +141,16 @@ export const FACE_FEATURE_PRESETS: Record<
   ),
 };
 
-export const FACE_FEATURE_PRESET_IDS = Object.keys(
-  FACE_FEATURE_PRESETS,
-) as FaceFeaturePresetId[];
+// Choices offered for new cats. The registry also supports older saved cats.
+export const FACE_FEATURE_PRESET_IDS: readonly FaceFeaturePresetId[] = [
+  "none",
+  "black_classic",
+  "grey_soft",
+  "odd_eyes",
+  "green_lively",
+  "blue_classic",
+  "yellow_classic",
+];
 
 export function getFaceFeaturePreset(
   id: FaceFeaturePresetId,
@@ -156,6 +163,6 @@ export function isFaceFeaturePresetId(
 ): value is FaceFeaturePresetId {
   return (
     typeof value === "string" &&
-    FACE_FEATURE_PRESET_IDS.includes(value as FaceFeaturePresetId)
+    Object.prototype.hasOwnProperty.call(FACE_FEATURE_PRESETS, value)
   );
 }

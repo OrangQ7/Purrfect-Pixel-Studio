@@ -40,7 +40,6 @@ import {
   type RenderableFlexibleFurRegion,
 } from "@/lib/flexibleCatTypes";
 
-import { createEditableAnalysisFromFixedOutput } from "@/lib/editableFixedOutputPlans";
 import { FLEXIBLE_FUR_REGION_MAP, GREY_COAT_REGION_MAP } from "@/lib/flexibleCatTemplate";
 
 function getDesktopCoat(plan: FurRegionPlan, regions: typeof FLEXIBLE_FUR_REGION_MAP) {
@@ -827,7 +826,7 @@ export default function PixelCatApp() {
 
       stopProgress(false);
       setStatus("");
-      setError("We couldn't read this coat. Try again or use the silver-striped design below.");
+      setError("We couldn't read this coat. Please try again.");
     } finally {
       isGeneratingRef.current = false;
       setIsGenerating(false);
@@ -996,21 +995,6 @@ export default function PixelCatApp() {
                 />
               </div>
             </div>
-          ) : null}
-
-          {(error || analysis) && photo && !isGenerating && analysis?.artwork !== "cow_cat_grey" ? (
-            <button type="button" className="mt-3 rounded-xl border bg-white px-4 py-2 font-bold"
-              onClick={() => {
-                const design = createEditableAnalysisFromFixedOutput("cow_cat_grey");
-                setAnalysis(design);
-                setInitialFurPlan(design.furRegionPlan);
-                setFurPlan(design.furRegionPlan);
-                setSelectedFurRegion(null);
-                setError(null);
-                setStatus("Silver-striped design selected");
-              }}>
-              Use silver-striped design
-            </button>
           ) : null}
 
           {error || status ? (

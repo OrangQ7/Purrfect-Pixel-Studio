@@ -43,15 +43,13 @@ export const FIXED_TEMPLATE_CLASSIFIER_PROFILES: Record<
     id: "cow_cat_grey",
     name: "silver-striped or grey-and-white cat",
     useWhen: [
-      "Silver-grey fur with darker forehead bars, cheek stripes or bands on the legs and a pale muzzle or chest matches this hand-drawn design, including kittens.",
-      "Grey-and-white coats with large continuous grey patches can also use this design.",
-      "The grey areas are patch-like and high contrast, often on face sides, body, or tail.",
-      "The pattern reads as grey-and-white bicolor rather than shaded gold or cream.",
+      "One match is a cool silver-grey coat with repeated darker forehead bars, cheek stripes, or leg bands. A pale muzzle or chest supports the match when visible.",
+      "Another match is a grey-and-white coat with large, high-contrast grey patches on the face sides, body, or tail.",
     ],
     rejectWhen: [
-      "The cat is solid blue-grey without strong white patches; use solid_blue.",
+      "The coat is uniform blue-grey without visible stripes or distinct white patches; use solid_blue.",
       "The cat is cream/gold with grey shaded tipping; use blue_golden_shaded.",
-      "The dark areas are black or dark brown; use cow_cat_dark.",
+      "The dark areas are large black or dark brown patches against white; use cow_cat_dark. Dark bands on a silver-grey base still qualify as silver stripes.",
     ],
   },
   solid_blue: {
@@ -142,7 +140,7 @@ export function buildFixedTemplateClassifierGuide() {
 }
 
 export const FIXED_TEMPLATE_BOUNDARY_RULES = [
-  "First decide whether the visible pattern is solid, bicolor patches, shaded/tipped, or true colorpoint.",
+  "First decide whether the visible pattern is solid, striped, bicolor patches, shaded/tipped, or true colorpoint.",
   "Do not classify from eye color. Blue eyes alone never imply siamese_point.",
   "Do not infer missing paws or tail from a close-up face crop. If the body/extremities are not visible, rely on the visible coat pattern only.",
   "A mostly white, cream, or ivory cat with only faint beige/taupe face smudges should be cream_cat, not siamese_point or unknown.",

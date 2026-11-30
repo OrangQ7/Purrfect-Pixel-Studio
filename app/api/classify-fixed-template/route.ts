@@ -34,8 +34,19 @@ export type FixedTemplateClassification = {
 const classificationSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["analysisMode", "imageHash", "templateId", "confidence", "reason"],
+  required: [
+    "silverStripeEvidence",
+    "analysisMode",
+    "imageHash",
+    "templateId",
+    "confidence",
+    "reason",
+  ],
   properties: {
+    silverStripeEvidence: {
+      type: "string",
+      enum: ["clear", "absent", "unclear"],
+    },
     analysisMode: { type: "string", enum: ["openai", "error"] },
     imageHash: { type: "string" },
     templateId: { type: "string", enum: templateIdEnum },
@@ -46,10 +57,13 @@ const classificationSchema = {
 
 const classifierInstructions = [
   "You are a cat coat classifier for a fixed-template pixel cat product.",
-  "The user uploads a real cat photo. Your only job is to classify the cat into one of the supported fixed output templates, or unknown.",
+  "Classify the uploaded cat photo or pixel-cat artwork into a supported fixed output template, or unknown.",
   "Do not generate an image. Do not identify the cat's breed. Classify by visible coat distribution, color blocks, and pattern boundaries only.",
   "Treat supported template ids as internal product asset ids, not breed labels. The reason must describe coat pattern evidence only and must not tell the user a breed.",
   "Ignore background, camera angle, lighting, exposure, accessories, props, eyes, nose, mouth, and expression. Eye color is not a template signal.",
+  "Before choosing a template, set silverStripeEvidence to clear only when cool silver-grey fur has repeated darker bands inside the coat on the forehead, cheeks, or legs. A tightly cropped photo can show enough evidence. For pixel art, count internal stripe marks only. Do not count the outer outline, facial features, shadows, or the border of a single large patch.",
+  "Use absent when enough coat is visible to rule out those silver stripes, and unclear when lighting, cropping, or image quality leaves the pattern uncertain. Bands on a warm brown or golden base do not qualify.",
+  "When silverStripeEvidence is clear, use cow_cat_grey. Base confidence on the visible evidence, including for close-ups.",
   "Return strict JSON only.",
   "Supported template profiles:",
   buildFixedTemplateClassifierGuide(),
@@ -75,9 +89,11 @@ function sanitizeClassification(
     value && typeof value === "object"
       ? (value as Record<string, unknown>)
       : {};
-  const templateId = isFixedOutputTemplateId(source.templateId)
-    ? source.templateId
-    : "unknown";
+  const templateId = source.silverStripeEvidence === "clear"
+    ? "cow_cat_grey"
+    : isFixedOutputTemplateId(source.templateId)
+      ? source.templateId
+      : "unknown";
 
   return {
     analysisMode: "openai",
@@ -150,8 +166,8 @@ export async function POST(request: Request) {
               text:
                 `Return analysisMode as "openai" and imageHash as "${hash}". ` +
                 "Choose one templateId from the enum. If the cat is not clearly one of the supported outputs, choose unknown. " +
-                "Do not choose the closest template when the match is weak. The product should output nothing for unknown cats. " +
-                "Use cow_cat_dark for dark black/brown cow-cat markings and cow_cat_grey for silver-grey coats with dark forehead, cheek or leg stripes and a light chest, or clearly grey patches. " +
+                "Use unknown when the match is weak so the generator can plan an editable coat from the image. " +
+                "Use cow_cat_dark for large black/brown cow-cat patches and cow_cat_grey for clear silver stripe evidence or high-contrast grey-and-white patches. " +
                 "Use cream_cat for plain warm cream/off-white cats and siamese_point only when there are obvious darker point markings. " +
                 "A mostly white, ivory, or cream cat with only faint beige/taupe facial smudges should return cream_cat, not unknown and not siamese_point. " +
                 "Blue-golden shaded cats, including round cream/gold cats with blue-grey or grey-brown shading on the head, body, or tail, must return blue_golden_shaded. " +

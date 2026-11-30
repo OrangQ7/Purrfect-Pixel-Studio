@@ -9,13 +9,13 @@ import { readUploadedPhotoPayload } from "@/lib/serverUploadedPhoto";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
-export const maxDuration = 30;
+export const maxDuration = 35;
 
 const noStoreHeaders = {
   "Cache-Control": "no-store, no-cache, must-revalidate",
 };
 
-const FIXED_CLASSIFIER_TIMEOUT_MS = 8_000;
+const FIXED_CLASSIFIER_TIMEOUT_MS = 12_000;
 const FLEXIBLE_ANALYSIS_TIMEOUT_MS = 18_000;
 
 type FixedClassifierResponse = {
@@ -122,15 +122,13 @@ async function tryFixedTemplate(request: Request, photo: UploadedPhoto) {
     return null;
   })) as FixedClassifierResponse | null;
 
-  if (!data) {
-    return null;
-  }
-
-  if (!isFixedOutputTemplateId(data.templateId)) {
-    return null;
-  }
-
-  if (typeof data.confidence === "number" && data.confidence < 0.62) {
+  if (
+    data?.analysisMode !== "openai" ||
+    !isFixedOutputTemplateId(data.templateId) ||
+    typeof data.confidence !== "number" ||
+    !Number.isFinite(data.confidence) ||
+    data.confidence < 0.62
+  ) {
     return null;
   }
 
